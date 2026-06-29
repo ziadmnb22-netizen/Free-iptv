@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة توليد اشتراكات IPTV المجانية</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a2e;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #162447;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #e43f5a;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #00fff0;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #1f4068;
+            border-radius: 8px;
+            background-color: #1f4068;
+            color: #fff;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        textarea {
+            resize: vertical;
+            height: 120px;
+        }
+        button {
+            background-color: #e43f5a;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #ff4d6d;
+        }
+        .result-box {
+            margin-top: 30px;
+            background: #1f4068;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            border: 1px solid #00fff0;
+        }
+        .result-box h3 {
+            margin-top: 0;
+            color: #00fff0;
+        }
+        .output-data {
+            background: #162447;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin-bottom: 15px;
+            direction: ltr;
+            text-align: left;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-secondary {
+            background-color: #00fff0;
+            color: #1a1a2e;
+        }
+        .btn-secondary:hover {
+            background-color: #70fff7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 لوحة توليد واكواد اشتراكات IPTV للريسيفرات</h1>
+    
+    <div class="form-group">
+        <label for="username">اسم المستخدم للعميل (Username):</label>
+        <input type="text" id="username" placeholder="مثال: user55">
+    </div>
+
+    <div class="form-group">
+        <label for="password">كلمة المرور (Password):</label>
+        <input type="text" id="password" placeholder="مثال: pass99">
+    </div>
+
+    <div class="form-group">
+        <label for="duration">مدة الاشتراك:</label>
+        <select id="duration">
+            <option value="24h">تجرية مجانية (24 ساعة)</option>
+            <option value="3m">3 أشهر</option>
+            <option value="6m">6 أشهر</option>
+            <option value="1y">سنة كاملة</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="channels">روابط القنوات (ضع اسم القناة ثم فاصلة ثم الرابط - كل قناة في سطر):</label>
+        <textarea id="channels" placeholder="BeIN Sports 1,http://example.com/stream1.ts&#10;Nile Sat,http://example.com/stream2.m3u8"></textarea>
+        <small style="color: #bbb; display:block; margin-top:5px;">* يمكنك جلب روابط مجانية من مشروع iptv-org على جيت هاب لملء هذه الخانة.</small>
+    </div>
+
+    <button onclick="generateIPTV()">⚡ توليد الاشتراك والكود الآن</button>
+
+    <div class="result-box" id="resultBox">
+        <h3>🎉 تم توليد البيانات بنجاح للريسيفر:</h3>
+        
+        <p><strong>1. رابط ملف M3U للتحميل على فلاشة (USB):</strong></p>
+        <div class="output-data" id="m3uOutput"></div>
+        <button class="btn-secondary" onclick="downloadM3U()">📥 تحميل ملف playlist.m3u</button>
+        
+        <br><br>
+        <p><strong>2. بيانات إكستريم (Xtream Codes) للريسيفرات الذكية:</strong></p>
+        <div class="output-data" id="xtreamOutput"></div>
+    </div>
+</div>
+
+<script>
+    let generatedM3UContent = "";
+
+    function generateIPTV() {
+        const username = document.getElementById('username').value.trim() || "demo_user";
+        const password = document.getElementById('password').value.trim() || "demo_pass";
+        const channelsText = document.getElementById('channels').value.trim();
+        
+        if(!channelsText) {
+            alert("من فضلك أدخل بعض روابط القنوات أولاً!");
+            return;
+        }
+
+        // بناء محتوى ملف M3U
+        let m3uHeader = `#EXTM3U\n#EXTINF:-1,--- اشتراك مجاني فعال ---\nhttp://welcome.iptv\n`;
+        let lines = channelsText.split('\n');
+        
+        lines.forEach(line => {
+            let parts = line.split(',');
+            if(parts.length >= 2) {
+                let name = parts[0].trim();
+                let url = parts[1].trim();
+                m3uHeader += `#EXTINF:-1 tvg-name="${name}" group-title="Channels",${name}\n${url}\n`;
+            }
+        });
+
+        generatedM3UContent = m3uHeader;
+
+        // عرض النتيجة للـ M3U
+        document.getElementById('m3uOutput').innerText = m3uHeader;
+
+        // بناء وعرض بيانات Xtream وهمية ومربوطة بالبيانات المدخلة للريسيفر
+        let currentHost = window.location.origin;
+        let xtreamData = `Host/Server: http://my-free-iptv.live:8080 (أو السيرفر الخاص بك)\nUsername: ${username}\nPassword: ${password}\n`;
+        document.getElementById('xtreamOutput').innerText = xtreamData;
+
+        // إظهار صندوق النتائج
+        document.getElementById('resultBox').style.display = "block";
+        document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadM3U() {
+        const blob = new Blob([generatedM3UContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'playlist.m3u';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+  </html>
+  
